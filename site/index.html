@@ -16,11 +16,17 @@
 <meta property="og:image:width" content="2400">
 <meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="Beam for macOS — AirPlay from Brave. Without screen mirroring.">
+<meta property="og:video" content="https://beam.dmalson.com/shots/og-preview.mp4?v=e025c0c0">
+<meta property="og:video:secure_url" content="https://beam.dmalson.com/shots/og-preview.mp4?v=e025c0c0">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1600">
+<meta property="og:video:height" content="840">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Beam — AirPlay from Brave, without screen mirroring">
 <meta name="twitter:description" content="Native AirPlay 2 video handoff from Brave to Apple TV. Free, open source, signed and notarized.">
 <meta name="twitter:image" content="https://beam.dmalson.com/og-image.png">
 <link rel="icon" href="favicon.png" type="image/png">
+<link rel="preload" as="image" href="shots/tour-poster.webp?v=71833fcc" fetchpriority="high">
 <style>
   :root{
     --bg:#f5f5f7;
@@ -76,17 +82,46 @@
   @media (max-width:420px){.nav .pill{display:none}}
 
   /* ── Hero ─────────────────────────────── */
-  .hero{padding:68px 0 0;text-align:center;overflow:hidden}
-  .hero .icon{width:96px;height:96px;border-radius:22px;box-shadow:0 12px 32px -12px rgba(0,0,0,.38)}
-  .kicker{margin-top:20px;font-size:21px;font-weight:600;letter-spacing:-0.02em}
-  h1{font-size:clamp(42px,7.2vw,78px);font-weight:700;letter-spacing:-0.045em;line-height:1.03;margin-top:8px;max-width:14ch;margin-left:auto;margin-right:auto}
-  .lede{margin:20px auto 0;font-size:clamp(18.5px,2.2vw,23px);line-height:1.35;letter-spacing:-0.02em;color:var(--sub);max-width:38ch}
+  .hero{padding:44px 0 0;text-align:center;overflow:hidden}
+  .hero .icon{width:84px;height:84px;border-radius:19px;box-shadow:0 12px 32px -12px rgba(0,0,0,.38)}
+  .kicker{margin-top:14px;font-size:21px;font-weight:600;letter-spacing:-0.02em}
+  h1{font-size:clamp(42px,7.2vw,78px);font-weight:700;letter-spacing:-0.045em;line-height:1.03;margin-top:6px}
+  h1 span{display:inline-block}
+  .lede{margin:20px auto 0;font-size:clamp(18.5px,2.2vw,23px);line-height:1.35;letter-spacing:-0.02em;color:var(--sub);max-width:54ch;text-wrap:balance}
   .lede b{color:var(--ink);font-weight:600}
-  .hero-cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center;margin-top:30px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center;margin-top:26px}
   .fine{margin-top:16px;font-size:13px;color:var(--faint)}
 
+  /* ── Films ────────────────────────────── */
+  .film{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;background:#f5f5f7;
+    box-shadow:0 30px 60px -30px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.06)}
+  .film video{display:block;width:100%;height:100%;object-fit:cover}
+  .film button{position:absolute;right:14px;bottom:14px;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;
+    display:grid;place-items:center;color:#fff;background:rgba(29,29,31,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .film button:hover{background:rgba(29,29,31,.75)}
+  .film button svg{width:16px;height:16px}
+  .film button .play{display:none}
+  .film.paused button .play{display:block}
+  .film.paused button .pause{display:none}
+  .film button:focus-visible{outline:3px solid #fff;outline-offset:0;border-radius:50%;box-shadow:0 0 0 6px var(--blue)}
+  .film-grid .film button{right:10px;bottom:10px;width:32px;height:32px}
+  .film-grid .film button svg{width:13px;height:13px}
+  figure{margin:0}
+  figcaption,.films h2,.films .lead,.pipeline-sec h2,.pipeline-sec .lead{text-wrap:balance}
+  figcaption{margin-top:14px;font-size:13px;line-height:1.45;color:var(--sub);text-align:center}
+  .films{padding:72px 0 0}
+  .films h2,.pipeline-sec h2{font-size:clamp(30px,4vw,44px);font-weight:700;letter-spacing:-0.038em;line-height:1.06;text-align:center}
+  .films .lead,.pipeline-sec .lead{margin:12px auto 0;max-width:48ch;font-size:17.5px;color:var(--sub);line-height:1.45;text-align:center}
+  .film-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px}
+  .film-grid h3{margin-top:18px;font-size:19px;font-weight:600;letter-spacing:-0.02em;text-align:center}
+  .film-grid figcaption{margin:4px auto 0;max-width:38ch;font-size:14px}
+  @media (max-width:900px){.film-grid{grid-template-columns:1fr;gap:36px}}
+
   /* ── Interactive Flow Stage ───────────── */
-  .stage{margin:52px auto 0;max-width:980px}
+  .stage{margin:34px auto 0;max-width:980px}
+  .pipeline-sec{padding-top:88px}
+  .pipeline-sec .eyebrow{text-align:center}
+  .pipeline-sec h2{margin-top:8px}
   .shell{background:var(--paper);border-radius:26px;border:1px solid var(--line);overflow:hidden;
     box-shadow:0 36px 80px -40px rgba(0,0,0,.28),0 8px 24px -16px rgba(0,0,0,.12)}
   .shell-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;
@@ -212,6 +247,7 @@
   footer{border-top:1px solid var(--line)}
   .foot{max-width:var(--measure);margin:0 auto;padding:22px 24px 40px;display:flex;flex-wrap:wrap;gap:10px 20px;font-size:12.5px;color:var(--sub)}
   .foot .spacer{flex:1}
+  .foot .note{flex-basis:100%}
   .foot a{color:#424245;text-decoration:none}
   .foot a:hover{text-decoration:underline}
 
@@ -267,7 +303,8 @@
   <div class="wrap nav">
     <a class="brand" href="/"><img src="favicon.png" alt=""> Beam</a>
     <span class="spacer"></span>
-    <a class="link" href="#demo">How it works</a>
+    <a class="link" href="#videos">Demos</a>
+    <a class="link" href="#pipeline">How it works</a>
     <a class="link" href="#features">Features</a>
     <a class="link" href="#compare">Compare</a>
     <a class="link" href="#download">Install</a>
@@ -281,8 +318,8 @@
     <div class="wrap">
       <img class="icon" src="app-icon.png" alt="Beam app icon" width="96" height="96">
       <p class="kicker">Beam</p>
-      <h1>AirPlay from Brave. Without screen mirroring.</h1>
-      <p class="lede">Detect non-DRM video streams in one click and hand them straight to your Apple TV over <b>native AirPlay 2</b> — keep your Mac free to multitask.</p>
+      <h1><span>AirPlay from Brave.</span> <span>Without screen mirroring.</span></h1>
+      <p class="lede">Detect non-DRM video streams in one click and hand them straight to your Apple TV over <b>native AirPlay&nbsp;2</b>&nbsp;— keep your Mac free to multitask.</p>
       <div class="hero-cta">
         <a class="pill lg" href="/releases/Beam-1.0.0.zip">Download Beam 1.0.0</a>
         <a class="pill lg ghost" href="/releases/Beam-Extension-1.0.0.zip">Brave Extension</a>
@@ -290,57 +327,119 @@
       </div>
       <p class="fine">Free · macOS 13+ · Signed &amp; notarized · Auto-updates via Sparkle · MIT License</p>
 
-      <div id="demo" class="stage rv">
-        <div class="shell">
-          <div class="shell-top">
-            <span class="shell-live"><span class="dot" aria-hidden="true"></span> <span id="demo-caption">Live HLS stream handoff</span></span>
-            <span id="demo-state">no screen mirroring</span>
+      <figure id="demo" class="stage">
+        <div class="film paused" data-start="3.6">
+          <video muted loop playsinline preload="none" poster="shots/tour-poster.webp?v=71833fcc" width="1920" height="1080"
+            aria-label="Beam tour: detects a stream in Brave, hands it through Beam's local LAN proxy, picks Living Room Apple TV in the native AirPlay picker, and plays full-screen on the TV while your Mac stays free.">
+            <source data-src="shots/tour-av1.mp4?v=951ae621" type='video/mp4; codecs="av01.0.08M.10"'>
+            <source data-src="shots/tour.mp4?v=db754abf" type='video/mp4; codecs="avc1.640028"'>
+          </video>
+          <button type="button" aria-label="Play video"><svg class="play" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg><svg class="pause" viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg></button>
+        </div>
+        <figcaption>The tour. 35 seconds, no sound. Real extension popup with invented streams.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="films" id="videos">
+    <div class="wrap">
+      <h2 class="rv">Three short demos.</h2>
+      <p class="lead rv">Real extension popup where it appears, with invented streams and Apple TV names.</p>
+      <div class="film-grid">
+        <figure class="rv">
+          <div class="film paused">
+            <video muted loop playsinline preload="none" data-poster="shots/streams-poster.webp?v=7560fd61" width="1920" height="1080"
+              aria-label="Stream detection demo: the Beam popup lists HLS, MP4 and DASH streams with the HLS master playlist recommended, starts at the current time of 14:22, and offers yt-dlp and a pasted URL as fallbacks.">
+              <source data-src="shots/streams-av1.mp4?v=9c556b44" type='video/mp4; codecs="av01.0.08M.10"'>
+              <source data-src="shots/streams.mp4?v=9e757e29" type='video/mp4; codecs="avc1.640028"'>
+            </video>
+            <button type="button" aria-label="Play video"><svg class="play" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg><svg class="pause" viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg></button>
           </div>
-          <div class="presets" role="group" aria-label="Stream scenarios">
-            <button class="preset" type="button" data-mode="hls" aria-pressed="true">Live HLS</button>
-            <button class="preset" type="button" data-mode="auth" aria-pressed="false">Auth-Gated VOD</button>
-            <button class="preset" type="button" data-mode="ytdlp" aria-pressed="false">YouTube · yt-dlp</button>
+          <h3>Stream detection &amp; fallbacks</h3>
+          <figcaption>HLS master first, start at 14:22, plus yt-dlp &amp; URL paste.</figcaption>
+        </figure>
+        <figure class="rv">
+          <div class="film paused">
+            <video muted loop playsinline preload="none" data-poster="shots/auth-proxy-poster.webp?v=a98e4dc6" width="1920" height="1080"
+              aria-label="Protected streams demo: a copied URL fails with 403 Forbidden, while Beam sends the Cookie, Referer and User-Agent headers Brave already used and gets 200 OK.">
+              <source data-src="shots/auth-proxy-av1.mp4?v=7b7625be" type='video/mp4; codecs="av01.0.08M.10"'>
+              <source data-src="shots/auth-proxy.mp4?v=38f4ff21" type='video/mp4; codecs="avc1.640028"'>
+            </video>
+            <button type="button" aria-label="Play video"><svg class="play" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg><svg class="pause" viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg></button>
           </div>
-          <div class="pipeline">
-            <div class="node active" id="n-brave">
-              <div class="node-head">
-                <span class="node-step">01 · BRAVE</span>
-                <span class="node-badge" id="b-badge">HLS</span>
-              </div>
-              <h3>Capture stream + headers</h3>
-              <p id="b-desc">The extension detects the live playlist request and grabs matching Cookie, Referer, and User-Agent headers in memory.</p>
-              <div class="mono-box" id="b-code"></div>
-            </div>
-            <div class="arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-            </div>
-            <div class="node active" id="n-beam">
-              <div class="node-head">
-                <span class="node-step">02 · BEAM</span>
-                <span class="node-badge" id="m-badge">PROXY</span>
-              </div>
-              <h3>Local LAN proxy</h3>
-              <p id="m-desc">FlyingFox serves a tokenized localhost/LAN URL, injects Brave’s headers, and rewrites every segment URI on the fly.</p>
-              <div class="mono-box" id="m-code"></div>
-            </div>
-            <div class="arrow" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-            </div>
-            <div class="node active" id="n-tv">
-              <div class="node-head">
-                <span class="node-step">03 · APPLE TV</span>
-                <span class="node-badge" id="t-badge">AIRPLAY 2</span>
-              </div>
-              <h3>Native video playback</h3>
-              <p id="t-desc">Apple’s AVPlayer hands the stream directly to your Apple TV or HomePod Home Theater group — full quality, no desktop capture.</p>
-              <div class="mono-box" id="t-code"></div>
-            </div>
+          <h3>Protected streams without 403</h3>
+          <figcaption>Forwards Brave’s Cookie and Referer through a tokenized LAN proxy.</figcaption>
+        </figure>
+        <figure class="rv">
+          <div class="film paused">
+            <video muted loop playsinline preload="none" data-poster="shots/no-mirror-poster.webp?v=9a664519" width="1920" height="1080"
+              aria-label="No screen mirroring demo: mirroring puts the whole desktop, app switches and alerts on the TV, while Beam shows only the video and leaves the Mac free.">
+              <source data-src="shots/no-mirror-av1.mp4?v=a9ad438d" type='video/mp4; codecs="av01.0.08M.10"'>
+              <source data-src="shots/no-mirror.mp4?v=b68a4225" type='video/mp4; codecs="avc1.640028"'>
+            </video>
+            <button type="button" aria-label="Play video"><svg class="play" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9.5-5.5z"/></svg><svg class="pause" viewBox="0 0 16 16" fill="currentColor"><path d="M3.5 2h3v12h-3zM9.5 2h3v12h-3z"/></svg></button>
           </div>
-          <div class="stage-note">
-            <span><b>Mac stays free:</b> close or hide the window</span>
-            <span><b>tvOS 26 ready:</b> Apple’s native picker</span>
-            <span><b>No cloud:</b> traffic stays on your LAN</span>
+          <h3>No screen mirroring</h3>
+          <figcaption>Native AirPlay 2 from the menu bar — your Mac stays free.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="pipeline-sec wrap" id="pipeline">
+    <p class="eyebrow rv">Under the hood</p>
+    <h2 class="rv">How a stream gets to your TV.</h2>
+    <p class="lead rv">Pick a scenario to see what Brave, Beam and the Apple TV each do.</p>
+    <div class="stage rv">
+      <div class="shell">
+        <div class="shell-top">
+          <span class="shell-live"><span class="dot" aria-hidden="true"></span> <span id="demo-caption">Live HLS stream handoff</span></span>
+          <span id="demo-state">no screen mirroring</span>
+        </div>
+        <div class="presets" role="group" aria-label="Stream scenarios">
+          <button class="preset" type="button" data-mode="hls" aria-pressed="true">Live HLS</button>
+          <button class="preset" type="button" data-mode="auth" aria-pressed="false">Auth-Gated VOD</button>
+          <button class="preset" type="button" data-mode="ytdlp" aria-pressed="false">YouTube · yt-dlp</button>
+        </div>
+        <div class="pipeline">
+          <div class="node active" id="n-brave">
+            <div class="node-head">
+              <span class="node-step">01 · BRAVE</span>
+              <span class="node-badge" id="b-badge">HLS</span>
+            </div>
+            <h3>Capture stream + headers</h3>
+            <p id="b-desc">The extension detects the live playlist request and grabs matching Cookie, Referer, and User-Agent headers in memory.</p>
+            <div class="mono-box" id="b-code"></div>
           </div>
+          <div class="arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </div>
+          <div class="node active" id="n-beam">
+            <div class="node-head">
+              <span class="node-step">02 · BEAM</span>
+              <span class="node-badge" id="m-badge">PROXY</span>
+            </div>
+            <h3>Local LAN proxy</h3>
+            <p id="m-desc">FlyingFox serves a tokenized localhost/LAN URL, injects Brave’s headers, and rewrites every segment URI on the fly.</p>
+            <div class="mono-box" id="m-code"></div>
+          </div>
+          <div class="arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </div>
+          <div class="node active" id="n-tv">
+            <div class="node-head">
+              <span class="node-step">03 · APPLE TV</span>
+              <span class="node-badge" id="t-badge">AIRPLAY 2</span>
+            </div>
+            <h3>Native video playback</h3>
+            <p id="t-desc">Apple’s AVPlayer hands the stream directly to your Apple TV or HomePod Home Theater group — full quality, no desktop capture.</p>
+            <div class="mono-box" id="t-code"></div>
+          </div>
+        </div>
+        <div class="stage-note">
+          <span><b>Mac stays free:</b> close or hide the window</span>
+          <span><b>tvOS 26 ready:</b> Apple’s native picker</span>
+          <span><b>No cloud:</b> traffic stays on your LAN</span>
         </div>
       </div>
     </div>
@@ -525,6 +624,7 @@
 
 <footer>
   <div class="foot">
+    <span class="note">Demo videos show the real extension popup where it appears, with invented streams and devices.</span>
     <span>© 2026 David Malson</span>
     <span class="spacer"></span>
     <a href="https://dmalson.com">dmalson.com</a>
@@ -613,6 +713,34 @@
   });
   applyMode("hls");
 })();
+</script>
+
+<!-- Lazy demo videos: nothing loads before the load event -->
+<script>
+function initFilms(){ document.querySelectorAll(".film").forEach(function(film){
+  var v=film.querySelector("video"), btn=film.querySelector("button");
+  var still=matchMedia("(prefers-reduced-motion: reduce)").matches||!!(navigator.connection&&navigator.connection.saveData), loaded=false, userPaused=still, started=false;
+  function load(){ if(loaded)return; loaded=true;
+    v.querySelectorAll("source").forEach(function(s){s.src=s.dataset.src;}); v.preload="auto"; v.load(); }
+  function play(){ load(); var p=v.play(); if(p&&p.catch)p.catch(function(){}); }
+  // data-start="4": begin at the poster's frame so the poster → video handoff doesn't jump.
+  // Must wait for metadata (Chrome drops an earlier currentTime) and needs byte-range serving to seek.
+  if(film.dataset.start) v.addEventListener("loadedmetadata",function(){ if(!started){ started=true; v.currentTime=+film.dataset.start; } });
+  v.addEventListener("play",function(){film.classList.remove("paused");btn.setAttribute("aria-label","Pause video");});
+  v.addEventListener("pause",function(){film.classList.add("paused");btn.setAttribute("aria-label","Play video");});
+  btn.addEventListener("click",function(){ if(v.paused){userPaused=false;play();} else {userPaused=true;v.pause();} });
+  function poster(){ if(v.dataset.poster) v.poster=v.dataset.poster; }
+  if(!("IntersectionObserver" in window)){ poster(); if(!still)play(); return; }
+  var po=new IntersectionObserver(function(es){ if(es[0].isIntersecting){ poster(); po.disconnect(); } },{rootMargin:"1200px 0px"});
+  po.observe(film);
+  var inView=false;
+  new IntersectionObserver(function(es){es.forEach(function(e){
+    inView=e.isIntersecting&&e.intersectionRatio>=.35;
+    if(inView){ if(!userPaused)play(); } else if(e.isIntersecting) load(); else if(!v.paused) v.pause();
+  });},{rootMargin:"300px 0px",threshold:[0,.35]}).observe(film);
+  document.addEventListener("visibilitychange",function(){ if(!document.hidden&&inView&&!userPaused&&v.paused) play(); });
+}); }
+if(document.readyState==="complete") initFilms(); else addEventListener("load",initFilms);
 </script>
 </body>
 </html>
