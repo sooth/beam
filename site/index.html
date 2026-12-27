@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beam — AirPlay from Brave, without screen mirroring</title>
+<meta name="description" content="Send non-DRM HLS, MP4, DASH, and yt-dlp video streams directly from Brave to Apple TV over native AirPlay 2. Free, open source, signed and notarized for macOS.">
+<meta name="theme-color" content="#f5f5f7">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beam.dmalson.com/">
+<meta property="og:site_name" content="Beam">
+<meta property="og:title" content="Beam — AirPlay from Brave, without screen mirroring">
+<meta property="og:description" content="Native macOS menu-bar app + Brave extension that hands streaming video directly to Apple TV over AirPlay 2.">
+<meta property="og:image" content="https://beam.dmalson.com/og-image.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Beam for macOS — AirPlay from Brave. Without screen mirroring.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Beam — AirPlay from Brave, without screen mirroring">
+<meta name="twitter:description" content="Native AirPlay 2 video handoff from Brave to Apple TV. Free, open source, signed and notarized.">
+<meta name="twitter:image" content="https://beam.dmalson.com/og-image.png">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  :root{
+    --bg:#f5f5f7;
+    --paper:#ffffff;
+    --ink:#1d1d1f;
+    --sub:#6e6e73;
+    --faint:#86868b;
+    --line:rgba(0,0,0,.08);
+    --blue:#0071e3;
+    --blue-2:#0077ed;
+    --link:#0066cc;
+    --accent:#0a84ff;
+    --ok:#248a3d;
+    --amber:#b25000;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+    --measure:1120px;
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.47;letter-spacing:-0.022em;-webkit-font-smoothing:antialiased}
+  ::selection{background:rgba(0,113,227,.2)}
+  a{color:inherit}
+  h1,h2,h3,p{margin:0}
+  img{max-width:100%;height:auto}
+  .wrap{max-width:var(--measure);margin:0 auto;padding:0 24px}
+  @media (max-width:420px){.wrap{padding:0 16px}}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:8px}
+  .skip{position:absolute;left:12px;top:-80px;background:var(--blue);color:#fff;padding:8px 12px;border-radius:8px;z-index:30;text-decoration:none}
+  .skip:focus{top:12px}
+
+  /* ── Header ───────────────────────────── */
+  header{position:sticky;top:0;z-index:20;background:rgba(251,251,253,.82);
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+    border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:22px;height:52px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:-0.02em;text-decoration:none;font-size:17px}
+  .brand img{width:24px;height:24px;border-radius:6px}
+  .nav .spacer{flex:1}
+  .nav a.link{font-size:12.5px;color:#424245;text-decoration:none;letter-spacing:-0.01em}
+  .nav a.link:hover{color:var(--ink)}
+  .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 12.5px/1 var(--sans);color:#fff;background:var(--blue);text-decoration:none;padding:7px 14px;border-radius:980px;letter-spacing:-0.01em;border:0;cursor:pointer;transition:background .15s var(--ease)}
+  .pill:hover{background:var(--blue-2)}
+  .pill.lg{font-size:16.5px;padding:13px 24px;font-weight:500}
+  .pill.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+  .pill.ghost:hover{background:#f0f0f5}
+  .textlink{color:var(--link);text-decoration:none;font-size:16.5px}
+  .textlink:hover{text-decoration:underline}
+  .textlink::after{content:" ›"}
+  @media (max-width:760px){.nav a.link{display:none}}
+  @media (max-width:420px){.nav .pill{display:none}}
+
+  /* ── Hero ─────────────────────────────── */
+  .hero{padding:68px 0 0;text-align:center;overflow:hidden}
+  .hero .icon{width:96px;height:96px;border-radius:22px;box-shadow:0 12px 32px -12px rgba(0,0,0,.38)}
+  .kicker{margin-top:20px;font-size:21px;font-weight:600;letter-spacing:-0.02em}
+  h1{font-size:clamp(42px,7.2vw,78px);font-weight:700;letter-spacing:-0.045em;line-height:1.03;margin-top:8px;max-width:14ch;margin-left:auto;margin-right:auto}
+  .lede{margin:20px auto 0;font-size:clamp(18.5px,2.2vw,23px);line-height:1.35;letter-spacing:-0.02em;color:var(--sub);max-width:38ch}
+  .lede b{color:var(--ink);font-weight:600}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:center;margin-top:30px}
+  .fine{margin-top:16px;font-size:13px;color:var(--faint)}
+
+  /* ── Interactive Flow Stage ───────────── */
+  .stage{margin:52px auto 0;max-width:980px}
+  .shell{background:var(--paper);border-radius:26px;border:1px solid var(--line);overflow:hidden;
+    box-shadow:0 36px 80px -40px rgba(0,0,0,.28),0 8px 24px -16px rgba(0,0,0,.12)}
+  .shell-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;
+    background:#fbfbfd;border-bottom:1px solid var(--line);font-size:12px;font-family:var(--mono);color:var(--sub)}
+  .shell-live{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:500}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(36,138,61,.16)}
+  .presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:16px 18px 0}
+  .preset{appearance:none;border:1px solid var(--line);background:#f5f5f7;color:var(--ink);
+    font:500 13.5px/1 var(--sans);padding:9px 15px;border-radius:980px;cursor:pointer;transition:all .15s var(--ease)}
+  .preset:hover{background:#ebebef}
+  .preset[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  .pipeline{display:grid;grid-template-columns:1fr 36px 1fr 36px 1fr;gap:10px;align-items:stretch;padding:24px 22px 26px;text-align:left}
+  @media (max-width:860px){
+    .pipeline{grid-template-columns:1fr;gap:12px}
+    .arrow{transform:rotate(90deg);margin:0 auto;height:20px}
+  }
+  .node{background:#f5f5f7;border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+  .node.active{background:#fff;border-color:rgba(0,113,227,.45);box-shadow:0 12px 28px -18px rgba(0,113,227,.45)}
+  .node-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .node-step{font:600 11px/1 var(--mono);color:var(--blue);letter-spacing:.04em}
+  .node-badge{font:600 10.5px/1 var(--mono);padding:4px 7px;border-radius:980px;background:rgba(0,113,227,.1);color:var(--blue)}
+  .node h3{font-size:17px;font-weight:600;letter-spacing:-0.02em}
+  .node p{font-size:13.5px;color:var(--sub);line-height:1.42}
+  .mono-box{margin-top:auto;background:#16181d;color:#d6e4ff;border-radius:11px;padding:10px 12px;
+    font:400 11.5px/1.55 var(--mono);overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+  .mono-box .k{color:#7cc0ff}
+  .mono-box .ok{color:#6ee7a0}
+  .arrow{display:flex;align-items:center;justify-content:center;color:var(--faint)}
+  .arrow svg{width:20px;height:20px}
+  .stage-note{padding:12px 22px 18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px 20px;
+    justify-content:center;font-size:13px;color:var(--sub);background:#fbfbfd}
+  .stage-note b{color:var(--ink);font-weight:600}
+
+  /* ── Feature Bands ────────────────────── */
+  section.bands{padding:80px 0 8px}
+  .feat{background:var(--paper);border-radius:28px;padding:56px 52px;margin:20px 0;
+    box-shadow:0 1px 2px rgba(0,0,0,.04);display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+  .feat>*{min-width:0}
+  .feat.reverse .copy{order:2}
+  @media (max-width:860px){
+    .feat{grid-template-columns:1fr;padding:36px 22px;text-align:center;gap:28px}
+    .feat.reverse .copy{order:0}
+    .feat .sub{margin-left:auto;margin-right:auto}
+    .points{align-items:center}
+  }
+  .eyebrow{font-size:15px;font-weight:600;color:var(--blue);letter-spacing:-0.015em}
+  .feat h2{font-size:clamp(30px,4vw,44px);font-weight:700;letter-spacing:-0.038em;line-height:1.06;margin-top:8px}
+  .feat .sub{margin-top:14px;font-size:17.5px;color:var(--sub);line-height:1.45;max-width:38ch}
+  .points{margin:20px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:15px;color:#424245}
+  .points b{color:var(--ink);font-weight:600}
+
+  /* Visual mock cards inside bands */
+  .art-card{background:#f5f5f7;border:1px solid var(--line);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:10px}
+  .mock-row{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:10px;
+    box-shadow:0 2px 6px rgba(0,0,0,.03)}
+  .mock-row.rec{border-color:rgba(0,113,227,.4);box-shadow:0 6px 16px -8px rgba(0,113,227,.3)}
+  .fmt{font:700 10px/1 var(--mono);padding:4px 6px;border-radius:6px;background:rgba(10,132,255,.12);color:var(--blue);flex-shrink:0}
+  .fmt.mp4{background:rgba(36,138,61,.12);color:var(--ok)}
+  .fmt.dash{background:rgba(178,80,0,.12);color:var(--amber)}
+  .mock-meta{min-width:0;flex:1}
+  .mock-meta strong{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mock-meta span{display:block;font:400 11px/1.3 var(--mono);color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mock-btn{font:600 11px/1 var(--sans);background:var(--blue);color:#fff;padding:7px 11px;border-radius:980px;flex-shrink:0}
+  .mock-btn.muted{background:#e8e8ed;color:var(--ink)}
+  .menu-mock{background:#fff;border:1px solid rgba(0,0,0,.12);border-radius:14px;padding:6px;max-width:290px;width:100%;margin:0 auto;
+    box-shadow:0 18px 40px -16px rgba(0,0,0,.22)}
+  .menu-mock .mi{padding:7px 12px;border-radius:8px;font-size:13.5px;display:flex;justify-content:space-between;align-items:center}
+  .menu-mock .mi.dim{color:var(--sub);font-size:12px}
+  .menu-mock .mi.hi{background:var(--blue);color:#fff;font-weight:500}
+  .menu-mock .sep{height:1px;background:var(--line);margin:4px 10px}
+  .term-mock{background:#12141a;color:#e5edff;border-radius:16px;padding:18px 20px;font:400 12.5px/1.7 var(--mono);overflow-x:auto}
+  .term-mock .c{color:#7c879d}
+  .term-mock .g{color:#6ee7a0}
+  .term-mock .b{color:#7cc0ff}
+
+  /* ── Dark Contrast Band ───────────────── */
+  .contrast{background:#000;color:#f5f5f7;border-radius:28px;padding:64px 52px;margin:28px 0}
+  @media (max-width:860px){.contrast{padding:44px 22px}}
+  .contrast .eyebrow{color:#2997ff;text-align:center}
+  .contrast h2{font-size:clamp(32px,4.4vw,50px);font-weight:700;letter-spacing:-0.04em;text-align:center;margin-top:8px}
+  .contrast .sub{color:#a1a1a6;text-align:center;margin:12px auto 0;max-width:44ch;font-size:18px}
+  .vs-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+  @media (max-width:720px){.vs-grid{grid-template-columns:1fr}}
+  .vs-card{border-radius:20px;padding:28px;border:1px solid rgba(255,255,255,.1);background:#111215}
+  .vs-card.win{border-color:rgba(41,151,255,.45);background:linear-gradient(180deg,rgba(41,151,255,.1),#111215)}
+  .vs-label{font:600 11.5px/1 var(--mono);letter-spacing:.05em;color:#86868b;margin-bottom:10px}
+  .vs-card.win .vs-label{color:#2997ff}
+  .vs-card h3{font-size:23px;font-weight:600;letter-spacing:-0.025em;margin-bottom:14px}
+  .vs-card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:15px;color:#c7c7cc}
+  .vs-card li strong{color:#fff;font-weight:600}
+
+  /* ── Requirements ─────────────────────── */
+  .reqs{padding:64px 0 24px}
+  .reqs h2{font-size:clamp(28px,3.6vw,40px);font-weight:700;letter-spacing:-0.035em;text-align:center}
+  .req-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:28px}
+  @media (max-width:860px){.req-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:480px){.req-grid{grid-template-columns:1fr}}
+  .req{background:var(--paper);border-radius:20px;padding:22px;box-shadow:0 1px 2px rgba(0,0,0,.04);border:1px solid var(--line)}
+  .req .lbl{font:600 11px/1 var(--mono);color:var(--blue);letter-spacing:.04em}
+  .req h3{font-size:18px;font-weight:600;margin-top:8px;letter-spacing:-0.02em}
+  .req p{font-size:14px;color:var(--sub);margin-top:6px;line-height:1.45}
+
+  /* ── Install / Download ───────────────── */
+  .install{padding:48px 0 80px}
+  .install-card{background:var(--paper);border-radius:28px;padding:56px 52px;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  @media (max-width:860px){.install-card{padding:36px 22px}}
+  .install-card h2{font-size:clamp(30px,4vw,44px);font-weight:700;letter-spacing:-0.038em;text-align:center}
+  .install-card .sub{text-align:center;color:var(--sub);margin:10px auto 0;max-width:42ch;font-size:17.5px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:36px}
+  @media (max-width:820px){.steps{grid-template-columns:1fr}}
+  .step{background:#f5f5f7;border-radius:18px;padding:22px;border:1px solid var(--line)}
+  .step-num{font:600 12px/1 var(--mono);color:var(--blue)}
+  .step h3{font-size:18px;font-weight:600;margin-top:8px;letter-spacing:-0.02em}
+  .step p{font-size:14.5px;color:var(--sub);margin-top:8px;line-height:1.48}
+  .step code{font:500 12.5px/1 var(--mono);color:var(--ink);background:#e8e8ed;padding:2px 6px;border-radius:5px}
+  .dl-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;margin-top:34px}
+  .dl-meta{text-align:center;font-size:13px;color:var(--faint);margin-top:14px;font-family:var(--mono)}
+  .dl-meta a{color:var(--link);text-decoration:none}
+  .dl-meta a:hover{text-decoration:underline}
+
+  /* ── Footer ───────────────────────────── */
+  footer{border-top:1px solid var(--line)}
+  .foot{max-width:var(--measure);margin:0 auto;padding:22px 24px 40px;display:flex;flex-wrap:wrap;gap:10px 20px;font-size:12.5px;color:var(--sub)}
+  .foot .spacer{flex:1}
+  .foot a{color:#424245;text-decoration:none}
+  .foot a:hover{text-decoration:underline}
+
+  html.anim .rv{opacity:0;transform:translateY(14px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+  html.anim .rv.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){
+    html.anim .rv{opacity:1;transform:none;transition:none}
+  }
+</style>
+<!-- OpenReplay Session Tracker (self-hosted, first-party) -->
+<script>
+(function(){
+  if (window.DM_DISABLE_ANALYTICS === true || ["localhost","127.0.0.1","[::1]"].indexOf(window.location.hostname) !== -1 || window.location.protocol === "file:") return;
+  var pk = "CIpPaeAxif2GpKFJGMxM";
+  if (!pk || pk.indexOf("__") === 0) return;
+  var flushTimeout;
+  var initOpts = { projectKey: pk, ingestPoint: "https://" + window.location.hostname + "/ingest", defaultInputMode: 0, obscureTextNumbers: false, obscureTextEmails: true };
+  var startOpts = { userID: "" };
+  var r = (window.OpenReplay = [startOpts, r, initOpts, [0, startOpts]]);
+  function enqueue(args) { r.push(args); }
+  r.start = function () { enqueue([0]); };
+  r.stop = function () { enqueue([1]); };
+  r.setUserID = function (id) { enqueue([2, id]); };
+  r.setUserAnonymousID = function (id) { enqueue([3, id]); };
+  r.setMetadata = function (k, v) { enqueue([4, k, v]); };
+  r.event = function (k, p, i) { enqueue([5, k, p, i]); };
+  r.issue = function (k, p) { enqueue([6, k, p]); };
+  r.isActive = function () { return false; };
+  r.getSessionToken = function () {};
+  function loadTracker() {
+    try {
+      var s = document.createElement("script");
+      s.src = "/dm-core.js"; s.async = true;
+      s.onerror = function () { window.OpenReplay = null; };
+      flushTimeout = window.setTimeout(function () { window.OpenReplay = null; }, 3000);
+      s.onload = function () { window.clearTimeout(flushTimeout); };
+      document.head.appendChild(s);
+    } catch (e) { window.OpenReplay = null; }
+  }
+  function scheduleTracker() {
+    if ("requestIdleCallback" in window) window.requestIdleCallback(loadTracker, { timeout: 3000 });
+    else window.setTimeout(loadTracker, 1500);
+  }
+  if (document.readyState === "complete") scheduleTracker();
+  else window.addEventListener("load", scheduleTracker, { once: true });
+})();
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/"><img src="favicon.png" alt=""> Beam</a>
+    <span class="spacer"></span>
+    <a class="link" href="#demo">How it works</a>
+    <a class="link" href="#features">Features</a>
+    <a class="link" href="#compare">Compare</a>
+    <a class="link" href="#download">Install</a>
+    <a class="link" href="changelog.html">Changelog</a>
+    <a class="pill" href="/releases/Beam-1.0.0.zip">Download</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <img class="icon" src="app-icon.png" alt="Beam app icon" width="96" height="96">
+      <p class="kicker">Beam</p>
+      <h1>AirPlay from Brave. Without screen mirroring.</h1>
+      <p class="lede">Detect non-DRM video streams in one click and hand them straight to your Apple TV over <b>native AirPlay 2</b> — keep your Mac free to multitask.</p>
+      <div class="hero-cta">
+        <a class="pill lg" href="/releases/Beam-1.0.0.zip">Download Beam 1.0.0</a>
+        <a class="pill lg ghost" href="/releases/Beam-Extension-1.0.0.zip">Brave Extension</a>
+        <a class="textlink" href="https://github.com/sooth/beam" target="_blank" rel="noopener">GitHub</a>
+      </div>
+      <p class="fine">Free · macOS 13+ · Signed &amp; notarized · Auto-updates via Sparkle · MIT License</p>
+
+      <div id="demo" class="stage rv">
+        <div class="shell">
+          <div class="shell-top">
+            <span class="shell-live"><span class="dot" aria-hidden="true"></span> <span id="demo-caption">Live HLS stream handoff</span></span>
+            <span id="demo-state">no screen mirroring</span>
+          </div>
+          <div class="presets" role="group" aria-label="Stream scenarios">
+            <button class="preset" type="button" data-mode="hls" aria-pressed="true">Live HLS</button>
+            <button class="preset" type="button" data-mode="auth" aria-pressed="false">Auth-Gated VOD</button>
+            <button class="preset" type="button" data-mode="ytdlp" aria-pressed="false">YouTube · yt-dlp</button>
+          </div>
+          <div class="pipeline">
+            <div class="node active" id="n-brave">
+              <div class="node-head">
+                <span class="node-step">01 · BRAVE</span>
+                <span class="node-badge" id="b-badge">HLS</span>
+              </div>
+              <h3>Capture stream + headers</h3>
+              <p id="b-desc">The extension detects the live playlist request and grabs matching Cookie, Referer, and User-Agent headers in memory.</p>
+              <div class="mono-box" id="b-code"></div>
+            </div>
+            <div class="arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </div>
+            <div class="node active" id="n-beam">
+              <div class="node-head">
+                <span class="node-step">02 · BEAM</span>
+                <span class="node-badge" id="m-badge">PROXY</span>
+              </div>
+              <h3>Local LAN proxy</h3>
+              <p id="m-desc">FlyingFox serves a tokenized localhost/LAN URL, injects Brave’s headers, and rewrites every segment URI on the fly.</p>
+              <div class="mono-box" id="m-code"></div>
+            </div>
+            <div class="arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+            </div>
+            <div class="node active" id="n-tv">
+              <div class="node-head">
+                <span class="node-step">03 · APPLE TV</span>
+                <span class="node-badge" id="t-badge">AIRPLAY 2</span>
+              </div>
+              <h3>Native video playback</h3>
+              <p id="t-desc">Apple’s AVPlayer hands the stream directly to your Apple TV or HomePod Home Theater group — full quality, no desktop capture.</p>
+              <div class="mono-box" id="t-code"></div>
+            </div>
+          </div>
+          <div class="stage-note">
+            <span><b>Mac stays free:</b> close or hide the window</span>
+            <span><b>tvOS 26 ready:</b> Apple’s native picker</span>
+            <span><b>No cloud:</b> traffic stays on your LAN</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="bands wrap">
+    <article class="feat rv">
+      <div class="copy">
+        <p class="eyebrow">Brave MV3 extension</p>
+        <h2>One click from the tab you’re already watching.</h2>
+        <p class="sub">No digging through DevTools Network tabs. Beam watches for HLS playlists, direct MP4s, and DASH manifests, pairs them with the tab’s request headers, and lets you cast at your current timestamp.</p>
+        <ul class="points">
+          <li><b>Smart ranking</b> — surfaces master playlists ahead of variants.</li>
+          <li><b>Clean state</b> — pause the tab automatically when casting starts.</li>
+          <li><b>Fallback built in</b> — paste any URL or resolve pages with yt-dlp.</li>
+        </ul>
+      </div>
+      <div class="art-card" aria-hidden="true">
+        <div class="mock-row rec">
+          <span class="fmt">HLS</span>
+          <div class="mock-meta">
+            <strong>master.m3u8 · Recommended</strong>
+            <span>Master · cdn.example.com</span>
+          </div>
+          <span class="mock-btn">AirPlay</span>
+        </div>
+        <div class="mock-row">
+          <span class="fmt mp4">MP4</span>
+          <div class="mock-meta">
+            <strong>feature-1080p.mp4</strong>
+            <span>1080p · media.example.com</span>
+          </div>
+          <span class="mock-btn muted">AirPlay</span>
+        </div>
+        <div class="mock-row">
+          <span class="fmt dash">DASH</span>
+          <div class="mock-meta">
+            <strong>manifest.mpd</strong>
+            <span>stream.example.com</span>
+          </div>
+          <span class="mock-btn muted">AirPlay</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="feat reverse rv">
+      <div class="copy">
+        <p class="eyebrow">Native macOS app</p>
+        <h2>Built in Swift. Lives in your menu bar.</h2>
+        <p class="sub">No Python daemon, no virtual environment, no broken reverse-engineered AirPlay hacks. Beam uses FlyingFox for HTTP and Apple’s own <b>AVPlayer + AVRoutePickerView</b> — so tvOS 26 and HomePod Home Theater groups just work.</p>
+        <ul class="points">
+          <li><b>Zero Dock clutter</b> — sits quietly as a menu-bar icon.</li>
+          <li><b>Direct route picker</b> — pick your Apple TV once and reuse it.</li>
+          <li><b>Auto-updates</b> — signed and notarized with Sparkle built in.</li>
+        </ul>
+      </div>
+      <div class="art-card" aria-hidden="true">
+        <div class="menu-mock">
+          <div class="mi dim"><span>AirPlaying on Apple TV</span></div>
+          <div class="sep"></div>
+          <div class="mi hi"><span>Show Player Window</span><span>⌘O</span></div>
+          <div class="mi"><span>Stop AirPlay</span><span>⌘S</span></div>
+          <div class="sep"></div>
+          <div class="mi"><span>Check for Updates…</span></div>
+          <div class="mi"><span>Quit Beam</span><span>⌘Q</span></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="feat rv">
+      <div class="copy">
+        <p class="eyebrow">Real-world streaming proxy</p>
+        <h2>Works where “copy URL” fails with 403.</h2>
+        <p class="sub">Direct URL handoff breaks the moment a site checks <code>Cookie</code> or <code>Referer</code>. Beam’s local LAN proxy forwards your captured headers, preserves cookies across redirects, handles MP4 byte-range seeking, and remuxes split or DASH streams via <code>ffmpeg</code>.</p>
+        <ul class="points">
+          <li><b>Tokenized sessions</b> — random 128-bit URLs cleared on stop.</li>
+          <li><b>Origin-locked API</b> — loopback endpoint accepts extensions only.</li>
+          <li><b>Zero tracking</b> — session headers stay in memory, never on disk.</li>
+        </ul>
+      </div>
+      <div class="term-mock" aria-hidden="true">
+<span class="c"># Loopback control API + LAN media proxy</span>
+<span class="b">GET</span>  127.0.0.1:48291/api/health  <span class="g">200 OK</span>
+<span class="b">POST</span> 127.0.0.1:48291/api/cast    <span class="g">200 OK</span>
+
+<span class="c"># Apple TV pulls through tokenized LAN proxy</span>
+<span class="b">GET</span>  /s/q7Xk…/entry/master.m3u8  <span class="g">200 HLS</span>
+<span class="b">GET</span>  /s/q7Xk…/u/k91/seg_0001.ts  <span class="g">200 MP2T</span>
+<span class="b">GET</span>  /s/q7Xk…/entry/video.mp4    <span class="g">206 Range</span>
+      </div>
+    </article>
+
+    <section id="compare" class="contrast rv">
+      <p class="eyebrow">Why Beam</p>
+      <h2>AirPlay the video, not your whole screen.</h2>
+      <p class="sub">Chromium browsers only ship Google Cast. Screen mirroring works, until you want to switch tabs, answer a message, or watch at full frame rate.</p>
+      <div class="vs-grid">
+        <div class="vs-card">
+          <div class="vs-label">SCREEN MIRRORING</div>
+          <h3>Captures your desktop</h3>
+          <ul>
+            <li><strong>Locks your Mac</strong> — switching apps or tabs shows on the TV.</li>
+            <li><strong>Heavy encoding</strong> — Mac encodes desktop video continuously.</li>
+            <li><strong>Notification leaks</strong> — banners and popups hit the big screen.</li>
+            <li><strong>Aspect mismatch</strong> — letterboxed laptop proportions on a 16:9 TV.</li>
+          </ul>
+        </div>
+        <div class="vs-card win">
+          <div class="vs-label">BEAM · NATIVE AIRPLAY 2</div>
+          <h3>Hands off the stream</h3>
+          <ul>
+            <li><strong>Multitask freely</strong> — hide Beam or work in other spaces.</li>
+            <li><strong>Direct video stream</strong> — native HLS &amp; MP4 playback on Apple TV.</li>
+            <li><strong>Clean TV screen</strong> — only the video, never your desktop or alerts.</li>
+            <li><strong>Auth-ready</strong> — works on Cookie and Referer-protected sites.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="reqs wrap rv">
+    <h2>Requirements</h2>
+    <div class="req-grid">
+      <div class="req">
+        <div class="lbl">SYSTEM</div>
+        <h3>macOS 13+</h3>
+        <p>Ventura through macOS 27 Tahoe. Signed with Developer ID and notarized by Apple.</p>
+      </div>
+      <div class="req">
+        <div class="lbl">BROWSER</div>
+        <h3>Brave / Chromium</h3>
+        <p>Unpacked Manifest V3 extension works in Brave, Chrome, Arc, and Edge.</p>
+      </div>
+      <div class="req">
+        <div class="lbl">RECEIVER</div>
+        <h3>Apple TV / AirPlay 2</h3>
+        <p>Works with tvOS 26+, HomePod Home Theater groups, and AirPlay 2 TVs on your LAN.</p>
+      </div>
+      <div class="req">
+        <div class="lbl">OPTIONAL</div>
+        <h3>yt-dlp &amp; ffmpeg</h3>
+        <p>Only needed for YouTube/page URL resolution and DASH or split-stream remuxing. Free &amp; MIT.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="install wrap rv">
+    <div class="install-card">
+      <h2>Up and running in a minute.</h2>
+      <p class="sub">Install the menu-bar app, load the unpacked extension in Brave, and cast any non-DRM video.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">STEP 01</div>
+          <h3>Install Beam.app</h3>
+          <p>Download <code>Beam-1.0.0.zip</code>, unzip, drag <strong>Beam.app</strong> into Applications, and launch it. It sits in your menu bar.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">STEP 02</div>
+          <h3>Load the extension</h3>
+          <p>Unzip <code>Beam-Extension-1.0.0.zip</code>, open <code>brave://extensions</code>, turn on <strong>Developer mode</strong>, and click <strong>Load unpacked</strong>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">STEP 03</div>
+          <h3>Click AirPlay</h3>
+          <p>Play a non-DRM video, open Beam in your toolbar, click <strong>AirPlay</strong>, and choose your Apple TV in the Beam window.</p>
+        </div>
+      </div>
+      <div class="dl-row">
+        <a class="pill lg" href="/releases/Beam-1.0.0.zip">Download Beam 1.0.0</a>
+        <a class="pill lg ghost" href="/releases/Beam-Extension-1.0.0.zip">Download Brave Extension</a>
+      </div>
+      <p class="dl-meta">
+        Note: Widevine DRM sites (Netflix, Disney+, Prime Video, Max) cannot be extracted from Chromium — use Safari or the Apple TV app for those.<br>
+        <a href="/releases/Beam-1.0.0.zip.sha256">SHA-256</a> ·
+        <a href="/releases/appcast.xml">Sparkle appcast</a> ·
+        <a href="https://github.com/sooth/beam/releases/tag/v1.0.0" target="_blank" rel="noopener">GitHub Release</a>
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>© 2026 David Malson</span>
+    <span class="spacer"></span>
+    <a href="https://dmalson.com">dmalson.com</a>
+    <a href="changelog.html">Changelog</a>
+    <a href="/releases/appcast.xml">Appcast</a>
+    <a href="https://github.com/sooth/beam" target="_blank" rel="noopener">GitHub</a>
+    <a href="/releases/Beam-1.0.0.zip">Download</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    document.documentElement.classList.add("anim");
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.08 });
+    document.querySelectorAll(".rv").forEach(function(el){ io.observe(el); });
+  }
+
+  var MODES = {
+    hls: {
+      caption: "Live HLS stream handoff",
+      state: "no screen mirroring",
+      bBadge: "HLS",
+      bDesc: "The extension detects the live playlist request and grabs matching Cookie, Referer, and User-Agent headers in memory.",
+      bCode: '<span class="k">GET</span> /live/master.m3u8\nReferer: https://site.example/\nCookie: session=•••',
+      mBadge: "PROXY",
+      mDesc: "FlyingFox serves a tokenized LAN URL, injects Brave’s headers, and rewrites every segment and key URI on the fly.",
+      mCode: '<span class="k">200</span> application/vnd.apple.mpegurl\n/s/q7Xk…/u/k91/720p.m3u8\n/s/q7Xk…/u/s42/seg_0001.ts',
+      tBadge: "AIRPLAY 2",
+      tDesc: "Apple’s AVPlayer hands the stream directly to your Apple TV or HomePod Home Theater group — full quality, no desktop capture.",
+      tCode: '<span class="ok">● AirPlaying on Apple TV</span>\nAVRoutePickerView → Home Theater\nMac free to switch tabs & apps'
+    },
+    auth: {
+      caption: "Auth-gated MP4 with byte ranges",
+      state: "206 partial content",
+      bBadge: "MP4",
+      bDesc: "Direct links that 403 outside Brave work seamlessly because the extension captures cookies and origin headers.",
+      bCode: '<span class="k">GET</span> /vod/feature-1080p.mp4\nCookie: auth=•••\nOrigin: https://members.example',
+      mBadge: "RANGE PROXY",
+      mDesc: "Beam preserves cookies across same-origin redirects and streams HEAD and 206 byte-range requests straight through.",
+      mCode: '<span class="k">HEAD</span> /s/m2Vp…/entry/video.mp4\n<span class="ok">206</span> bytes 0-65535/842910440\nAccept-Ranges: bytes',
+      tBadge: "SEEKABLE",
+      tDesc: "Start right at Brave’s current playback timestamp. Scrub smoothly on the Apple TV remote with zero transcoding.",
+      tCode: '<span class="ok">● Seeking at 14:22</span>\nDirect H.264/AAC passthrough\nZero CPU transcoding overhead'
+    },
+    ytdlp: {
+      caption: "YouTube & split-stream remux",
+      state: "ffmpeg → local hls",
+      bBadge: "YT-DLP",
+      bDesc: "When a page uses split video/audio or DASH manifests, one click passes the page URL and headers to yt-dlp.",
+      bCode: '<span class="k">POST</span> /api/cast\nmode: "ytdlp"\nurl: https://youtube.com/watch?v=…',
+      mBadge: "FFMPEG HLS",
+      mDesc: "Beam invokes ffmpeg to mux H.264 + AAC into ephemeral local HLS segments (using VideoToolbox when transcoding).",
+      mCode: '<span class="k">ffmpeg</span> -c:v copy -c:a copy\n-f hls -hls_time 4\n/s/r9Pa…/remux/index.m3u8',
+      tBadge: "CLEAN EXIT",
+      tDesc: "Streams straight to Apple TV over AirPlay 2. Clicking Stop kills ffmpeg and removes every temp segment immediately.",
+      tCode: '<span class="ok">● Playing 1080p on Apple TV</span>\nTemp segments auto-cleaned\nNo browser database reads'
+    }
+  };
+
+  function applyMode(key) {
+    var d = MODES[key];
+    if (!d) return;
+    document.getElementById("demo-caption").textContent = d.caption;
+    document.getElementById("demo-state").textContent = d.state;
+    document.getElementById("b-badge").textContent = d.bBadge;
+    document.getElementById("b-desc").textContent = d.bDesc;
+    document.getElementById("b-code").innerHTML = d.bCode;
+    document.getElementById("m-badge").textContent = d.mBadge;
+    document.getElementById("m-desc").textContent = d.mDesc;
+    document.getElementById("m-code").innerHTML = d.mCode;
+    document.getElementById("t-badge").textContent = d.tBadge;
+    document.getElementById("t-desc").textContent = d.tDesc;
+    document.getElementById("t-code").innerHTML = d.tCode;
+    document.querySelectorAll(".preset").forEach(function(btn){
+      btn.setAttribute("aria-pressed", btn.dataset.mode === key ? "true" : "false");
+    });
+  }
+
+  document.querySelectorAll(".preset").forEach(function(btn){
+    btn.addEventListener("click", function(){ applyMode(btn.dataset.mode); });
+  });
+  applyMode("hls");
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — Beam</title>
+<meta name="description" content="Release notes for Beam — AirPlay from Brave to Apple TV without screen mirroring.">
+<meta name="theme-color" content="#f5f5f7">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://beam.dmalson.com/changelog.html">
+<meta property="og:site_name" content="Beam">
+<meta property="og:title" content="What’s new in Beam">
+<meta property="og:description" content="Release notes for Beam for macOS and the Brave extension.">
+<meta property="og:image" content="https://beam.dmalson.com/og-image.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://beam.dmalson.com/og-image.png">
+<link rel="icon" href="favicon.png" type="image/png">
+<style>
+  :root{
+    --bg:#f5f5f7; --paper:#fff; --ink:#1d1d1f; --sub:#6e6e73; --line:rgba(0,0,0,.08);
+    --blue:#0071e3; --blue-2:#0077ed;
+    --new:#248a3d; --improved:#0071e3; --fixed:#b25000;
+    --sans:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",ui-sans-serif,system-ui,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--sans);letter-spacing:-0.022em;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:20;background:rgba(251,251,253,.82);
+    backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+  .nav{max-width:780px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:18px;height:52px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;text-decoration:none}
+  .brand img{width:24px;height:24px;border-radius:6px}
+  .nav .spacer{flex:1}
+  .pill{font:500 12.5px/1 var(--sans);color:#fff;background:var(--blue);text-decoration:none;padding:7px 13px;border-radius:980px}
+  .pill:hover{background:var(--blue-2)}
+  .wrap{max-width:780px;margin:0 auto;padding:56px 24px 80px}
+  h1{font-size:clamp(40px,6vw,56px);letter-spacing:-0.045em;margin:0;font-weight:700;line-height:1.05}
+  .sub{color:var(--sub);margin:10px 0 36px;font-size:19px}
+  .entry{background:var(--paper);border-radius:22px;padding:26px 28px 16px;margin-bottom:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .entry h2{margin:0 0 14px;font-size:21px;font-weight:600;letter-spacing:-0.025em}
+  ul{margin:0 0 10px;padding:0;list-style:none}
+  li{margin:0 0 12px;font-size:15.5px;color:#424245;line-height:1.5}
+  li b{color:var(--ink);font-weight:600}
+  .tag{display:inline-block;font:600 10.5px/1 var(--sans);letter-spacing:.04em;padding:4px 7px;border-radius:980px;margin-right:8px;vertical-align:1px}
+  .tag.new{background:#e3f5e8;color:var(--new)}
+  .tag.improved{background:#e6f0fc;color:var(--improved)}
+  .tag.fixed{background:#fdeee0;color:var(--fixed)}
+  footer{border-top:1px solid var(--line)}
+  .foot{max-width:780px;margin:0 auto;padding:20px 24px 36px;display:flex;flex-wrap:wrap;gap:10px 18px;font-size:12px;color:var(--sub)}
+  .foot .spacer{flex:1}
+  .foot a{color:#424245;text-decoration:none}
+  .foot a:hover{text-decoration:underline}
+</style>
+<!-- OpenReplay Session Tracker (self-hosted, first-party) -->
+<script>
+(function(){
+  if (window.DM_DISABLE_ANALYTICS === true || ["localhost","127.0.0.1","[::1]"].indexOf(window.location.hostname) !== -1 || window.location.protocol === "file:") return;
+  var pk = "CIpPaeAxif2GpKFJGMxM";
+  if (!pk || pk.indexOf("__") === 0) return;
+  var flushTimeout;
+  var initOpts = { projectKey: pk, ingestPoint: "https://" + window.location.hostname + "/ingest", defaultInputMode: 0, obscureTextNumbers: false, obscureTextEmails: true };
+  var startOpts = { userID: "" };
+  var r = (window.OpenReplay = [startOpts, r, initOpts, [0, startOpts]]);
+  function enqueue(args) { r.push(args); }
+  r.start = function () { enqueue([0]); };
+  r.stop = function () { enqueue([1]); };
+  r.setUserID = function (id) { enqueue([2, id]); };
+  r.setUserAnonymousID = function (id) { enqueue([3, id]); };
+  r.setMetadata = function (k, v) { enqueue([4, k, v]); };
+  r.event = function (k, p, i) { enqueue([5, k, p, i]); };
+  r.issue = function (k, p) { enqueue([6, k, p]); };
+  r.isActive = function () { return false; };
+  r.getSessionToken = function () {};
+  function loadTracker() {
+    try {
+      var s = document.createElement("script");
+      s.src = "/dm-core.js"; s.async = true;
+      s.onerror = function () { window.OpenReplay = null; };
+      flushTimeout = window.setTimeout(function () { window.OpenReplay = null; }, 3000);
+      s.onload = function () { window.clearTimeout(flushTimeout); };
+      document.head.appendChild(s);
+    } catch (e) { window.OpenReplay = null; }
+  }
+  function scheduleTracker() {
+    if ("requestIdleCallback" in window) window.requestIdleCallback(loadTracker, { timeout: 3000 });
+    else window.setTimeout(loadTracker, 1500);
+  }
+  if (document.readyState === "complete") scheduleTracker();
+  else window.addEventListener("load", scheduleTracker, { once: true });
+})();
+</script>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <a class="brand" href="/"><img src="favicon.png" alt=""> Beam</a>
+    <span class="spacer"></span>
+    <a class="pill" href="/releases/Beam-1.0.0.zip">Download</a>
+  </div>
+</header>
+<div class="wrap">
+  <h1>What’s new in Beam.</h1>
+  <p class="sub">Release notes for every version.</p>
+
+  <article class="entry">
+    <h2>1.0.0 — December 27, 2026</h2>
+    <ul>
+      <li><span class="tag new">NEW</span><b>First public release</b> — send non-DRM streaming video directly from Brave to Apple TV over native AirPlay 2 without screen mirroring.</li>
+      <li><span class="tag new">NEW</span><b>Menu-bar macOS app</b> — lightweight Swift app with Apple’s own AirPlay picker, supporting tvOS 26+ and HomePod Home Theater groups.</li>
+      <li><span class="tag new">NEW</span><b>Auth-aware LAN proxy</b> — forwards captured cookies, Referer, and User-Agent headers, preserves cookies across redirects, and streams MP4 byte ranges.</li>
+      <li><span class="tag new">NEW</span><b>yt-dlp &amp; DASH remuxing</b> — resolve supported pages or remux split video/audio streams into local HLS via ffmpeg when needed.</li>
+      <li><span class="tag new">NEW</span><b>Redesigned Brave extension</b> — crisp light and dark popover with live playback status, smart stream ranking, copy links, toggle switches, and start-at-current-time handoff.</li>
+      <li><span class="tag new">NEW</span><b>Signed, notarized &amp; auto-updating</b> — ships with Developer ID signing, Apple notarization, and Sparkle updates.</li>
+    </ul>
+  </article>
+</div>
+<footer>
+  <div class="foot">
+    <span>© 2026 David Malson</span>
+    <span class="spacer"></span>
+    <a href="https://dmalson.com">dmalson.com</a>
+    <a href="/releases/appcast.xml">Appcast</a>
+    <a href="https://github.com/sooth/beam" target="_blank" rel="noopener">GitHub</a>
+    <a href="/">Home</a>
+  </div>
+</footer>
+</body>
+</html>

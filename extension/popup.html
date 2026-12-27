@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beam</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-airplay" viewBox="0 0 20 20">
+      <path d="M5.5 14h-1A1.5 1.5 0 0 1 3 12.5v-7A1.5 1.5 0 0 1 4.5 4h11A1.5 1.5 0 0 1 17 5.5v7a1.5 1.5 0 0 1-1.5 1.5h-1" />
+      <path d="M10 12l3.6 4.5H6.4z" fill="currentColor" />
+    </symbol>
+    <symbol id="i-copy" viewBox="0 0 20 20">
+      <rect x="7.5" y="7.5" width="9" height="9" rx="2" />
+      <path d="M12.5 7.5v-2a2 2 0 0 0-2-2h-5a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2h2" />
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 20 20">
+      <path d="M4.5 10.5l3.75 3.75L15.5 6.5" />
+    </symbol>
+    <symbol id="i-rescan" viewBox="0 0 20 20">
+      <path d="M16 10a6 6 0 1 1-1.75-4.25L16 7.5" />
+      <path d="M16 3.75V7.5h-3.75" />
+    </symbol>
+    <symbol id="i-clear" viewBox="0 0 20 20">
+      <path d="M4 5.75h12M8 5.75V4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.25M5.5 5.75l.6 9.3a1.5 1.5 0 0 0 1.5 1.45h4.8a1.5 1.5 0 0 0 1.5-1.45l.6-9.3" />
+    </symbol>
+    <symbol id="i-warning" viewBox="0 0 20 20">
+      <path d="M10 3.5l7 12.5H3z" />
+      <path d="M10 8.25v3.5M10 13.9v.1" />
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 20 20">
+      <path d="M5.75 5.75l8.5 8.5M14.25 5.75l-8.5 8.5" />
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 20 20">
+      <path d="M7.5 5l5 5-5 5" />
+    </symbol>
+  </svg>
+
+  <main class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="icons/icon48.png" alt="" class="brand-icon" />
+        <h1 class="brand-title">Beam</h1>
+      </div>
+      <div id="health-pill" class="health" data-state="checking" role="status">
+        <span class="health-dot" aria-hidden="true"></span>
+        <span id="health-label">Checking</span>
+      </div>
+    </header>
+
+    <section id="offline-banner" class="card offline-card hidden" aria-labelledby="offline-title">
+      <div>
+        <h2 id="offline-title" class="card-title">Beam isn’t running</h2>
+        <p class="secondary">Open the Beam menu-bar app to cast to your Apple TV. Run this in Terminal:</p>
+      </div>
+      <div class="cmd-pill">
+        <code id="start-cmd" class="cmd-code" tabindex="0">open -a Beam</code>
+        <button id="copy-cmd-btn" class="icon-btn" type="button" aria-label="Copy command" title="Copy command">
+          <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
+          <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
+        </button>
+      </div>
+      <button id="retry-btn" class="btn btn-primary btn-full" type="button">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="btn-label">Retry</span>
+      </button>
+    </section>
+
+    <section id="error-banner" class="notice hidden" role="alert">
+      <svg class="icon notice-icon" aria-hidden="true"><use href="#i-warning" /></svg>
+      <p id="error-text" class="notice-text"></p>
+      <button id="dismiss-error-btn" class="icon-btn" type="button" aria-label="Dismiss error" title="Dismiss">
+        <svg class="icon" aria-hidden="true"><use href="#i-close" /></svg>
+      </button>
+    </section>
+
+    <section id="active-cast" class="card active-card hidden" aria-label="Now playing">
+      <div class="active-row">
+        <span class="active-glyph" aria-hidden="true">
+          <svg class="icon"><use href="#i-airplay" /></svg>
+        </span>
+        <div class="active-meta">
+          <div id="active-state" class="active-state" role="status"></div>
+          <div id="active-title" class="active-title"></div>
+        </div>
+      </div>
+      <div class="active-footer">
+        <div id="active-stats" class="active-stats"></div>
+        <button id="show-btn" class="btn btn-secondary btn-sm" type="button" title="Show the Beam window">Show</button>
+        <button id="stop-btn" class="btn btn-stop btn-sm" type="button">Stop</button>
+      </div>
+    </section>
+
+    <section class="card streams-card" aria-labelledby="streams-title">
+      <div class="section-header">
+        <h2 id="streams-title" class="section-title">Detected Streams</h2>
+        <div class="section-actions">
+          <button id="rescan-streams-btn" class="btn btn-ghost" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-rescan" /></svg>Rescan
+          </button>
+          <button id="clear-streams-btn" class="btn btn-ghost" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-clear" /></svg>Clear
+          </button>
+        </div>
+      </div>
+      <ul id="stream-list" class="stream-list hidden"></ul>
+      <div id="stream-empty" class="empty-state">
+        <svg class="icon" aria-hidden="true"><use href="#i-airplay" /></svg>
+        <p class="empty-title">No streams yet</p>
+        <p class="secondary">Play the video on this page, then rescan. If nothing shows up, cast the page with yt-dlp.</p>
+      </div>
+    </section>
+
+    <section class="card options-card" aria-label="Playback options">
+      <label class="option-row">
+        <span>Start at current time</span>
+        <span id="current-time-badge" class="time-chip hidden"></span>
+        <input id="opt-start-time" class="switch" type="checkbox" role="switch" checked />
+      </label>
+      <label class="option-row">
+        <span>Pause tab on cast</span>
+        <input id="opt-pause-tab" class="switch" type="checkbox" role="switch" checked />
+      </label>
+    </section>
+
+    <button id="ytdlp-btn" class="btn btn-secondary btn-full" type="button" data-busy-label="Resolving with yt-dlp…">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="btn-label">Cast Current Page (yt-dlp)</span>
+    </button>
+
+    <details class="manual">
+      <summary>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>Paste Stream URL
+      </summary>
+      <form id="manual-form" class="manual-body" novalidate>
+        <input id="manual-url" class="field" type="url" aria-label="Stream URL" placeholder="Link to an .m3u8, .mp4 or .mpd" autocomplete="off" spellcheck="false" />
+        <div class="manual-row">
+          <div class="select-wrap">
+            <select id="manual-mode" class="field" aria-label="Stream format">
+              <option value="auto">Auto</option>
+              <option value="hls">HLS (.m3u8)</option>
+              <option value="direct">Direct MP4</option>
+              <option value="remux">DASH / Remux</option>
+              <option value="ytdlp">yt-dlp</option>
+            </select>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron" /></svg>
+          </div>
+          <button id="manual-cast-btn" class="btn btn-primary" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Cast</span>
+          </button>
+        </div>
+      </form>
+    </details>
+  </main>
+
+  <template id="stream-row">
+    <li class="stream-item">
+      <span class="format-badge"></span>
+      <div class="stream-meta">
+        <div class="stream-name"></div>
+        <div class="stream-detail"></div>
+      </div>
+      <button class="icon-btn stream-copy-btn" type="button" aria-label="Copy stream URL" title="Copy stream URL">
+        <svg class="icon icon-copy" aria-hidden="true"><use href="#i-copy" /></svg>
+        <svg class="icon icon-check" aria-hidden="true"><use href="#i-check" /></svg>
+      </button>
+      <button class="btn btn-sm stream-cast-btn" type="button">
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="btn-label">AirPlay</span>
+      </button>
+    </li>
+  </template>
+
+  <script src="popup.js"></script>
+</body>
+</html>

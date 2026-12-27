@@ -1,0 +1,24 @@
+{
+  "originHash" : "f22ddb4a53a158c9743246015583a00f693f1800a79bb313a640cdf60ed3123b",
+  "pins" : [
+    {
+      "identity" : "flyingfox",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swhitty/FlyingFox.git",
+      "state" : {
+        "revision" : "93fb3f1860c0e3191ea18ee3a7064b19ef6e8e90",
+        "version" : "0.29.0"
+      }
+    },
+    {
+      "identity" : "sparkle",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sparkle-project/Sparkle",
+      "state" : {
+        "revision" : "7653e0fd5fedeac1951de8059ca891396f8b808c",
+        "version" : "2.11.1"
+      }
+    }
+  ],
+  "version" : 3
+}
